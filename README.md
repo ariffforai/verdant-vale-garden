@@ -6,6 +6,8 @@
 
 A complete, original gardening game for the [make.fun best gardening game bounty](https://make.fun/c/best-gardening-game-20261201-2200). Tend 12 beds through four seasons — plant, water, harvest — and earn **600 coins** by the Harvest Festival on Day 28.
 
+Bounty page: https://make.fun/bounty/best-gardening-game-20261201-2200
+
 ## How to play
 
 Serve `game/` with any static server and open `index.html` in a desktop browser. No build step, no network requests, no files beyond `game/`.

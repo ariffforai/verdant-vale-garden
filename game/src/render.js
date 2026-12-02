@@ -126,12 +126,27 @@ function drawBed(ctx, world, i) {
   for (const fy of [r.y + 52, r.y + 104, r.y + 152]) {
     ctx.beginPath(); ctx.moveTo(r.x + 10, fy); ctx.lineTo(r.x + r.w - 10, fy); ctx.stroke();
   }
-  // Drought cracks on dry beds.
-  if (bed.water === 0 && !bed.crop) {
-    ctx.strokeStyle = 'rgba(60,35,15,0.55)';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(r.x + 40, r.y + 60); ctx.lineTo(r.x + 70, r.y + 90); ctx.lineTo(r.x + 55, r.y + 120); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(r.x + 140, r.y + 40); ctx.lineTo(r.x + 120, r.y + 80); ctx.stroke();
+  // Drought cracks on dry beds with a crop (or a wilted one) — drawn
+  // under the crop so the plants sit on top. Dry soil must read as
+  // parched at a glance, not just paler: dark, thick, jagged cracks
+  // across every dry bed (v2: the v1 shot had cracks only on empty
+  // beds, so a drought day full of crops showed none). Empty beds stay
+  // crack-free so the Day 1 title screen does not look ruined already.
+  if (bed.water === 0 && (bed.crop || bed.wilted)) {
+    ctx.strokeStyle = 'rgba(52,28,10,0.8)';
+    ctx.lineWidth = 3;
+    ctx.lineJoin = 'round';
+    for (const pts of [
+      [[28, 44], [58, 74], [44, 108], [66, 138]],
+      [[150, 40], [128, 78], [146, 112]],
+      [[96, 150], [118, 122], [104, 92]],
+      [[170, 140], [150, 112], [168, 84]],
+    ]) {
+      ctx.beginPath();
+      ctx.moveTo(r.x + pts[0][0], r.y + pts[0][1]);
+      for (const [px, py] of pts.slice(1)) ctx.lineTo(r.x + px, r.y + py);
+      ctx.stroke();
+    }
   }
   // Moisture dots when watered.
   if (bed.water > 0) {
@@ -151,8 +166,11 @@ function drawBed(ctx, world, i) {
   if (bed.crop) {
     const crop = cropById(bed.crop);
     const stage = growthStage(bed.progress);
-    for (const px of [r.x + 48, r.x + r.w / 2, r.x + r.w - 48]) {
-      drawCrop(ctx, crop, stage, px, r.y + 108, 1.15);
+    // Four plants per bed, slightly larger — the beds must read as dense
+    // and varied even shrunk to the contact-sheet cell (v2: was three
+    // plants at scale 1.15, which thinned out at small size).
+    for (const px of [r.x + 34, r.x + 80, r.x + 126, r.x + 172]) {
+      drawCrop(ctx, crop, stage, px, r.y + 108, 1.25);
     }
     // Stage label + crop name, always readable. At Ready the badge says
     // it, so the label is just the crop name (a long name + "· Ready!"
@@ -187,8 +205,12 @@ function drawBed(ctx, world, i) {
 function drawGardener(ctx, world) {
   const p = world.player;
   const bob = p.moving ? Math.sin(world.time * 10) * 2 : 0;
+  // scale lets a staged shot make the gardener a visible hero instead of
+  // a speck half-hidden behind a bed (v2 cover); play mode leaves it 1.
+  const s = p.scale || 1;
   ctx.save();
   ctx.translate(p.x, p.y + bob);
+  ctx.scale(s, s);
   // Shadow.
   ctx.fillStyle = 'rgba(0,0,0,0.25)';
   ctx.beginPath(); ctx.ellipse(0, 16, 18, 6, 0, 0, Math.PI * 2); ctx.fill();

@@ -51,10 +51,14 @@ function stageCover() {
   setBed(world, 9, 'lettuce', 1, 2);          // READY
   setBed(world, 10, 'tomato', 0.2, 0);        // seed, dry — needs water
   setBed(world, 11, 'carrot', 0.6, 2, true);  // growing + APHIDS
-  world.player.x = 470;
-  world.player.y = 480;
+  // v2: the gardener stands in the open grass below the beds, enlarged,
+  // watering with the can clearly in hand — in v1 he stood half-hidden
+  // behind a bed and vanished at contact-sheet size.
+  world.player.x = 430;
+  world.player.y = 740;
   world.player.dir = 1;
   world.player.watering = 0.4;
+  world.player.scale = 1.7;
   world.log = ['Watered the Tomato bed.', 'Aphids on the Carrot bed — click to shoo!', 'Tomatoes are the Summer star crop — double coins!'];
   world.stats = { planted: 26, watered: 41, harvested: 18, earned: 328 };
   return world;
@@ -110,9 +114,11 @@ function stageDrought() {
   setBed(world, 10, 'tomato', 0.75, 0);
   setBed(world, 11, 'carrot', 0.1, 0);
   // Beside the pond (not on it — he would cover the pond's label).
+  // v2: slightly enlarged so he reads at small size.
   world.player.x = 600;
   world.player.y = 95;
   world.player.dir = 1;
+  world.player.scale = 1.3;
   world.log = ['Drought! Soil dries twice as fast today.', 'Can is empty — refill at the pond (R).', 'That Lettuce bed wilted — click to clear it.'];
   world.stats = { planted: 31, watered: 52, harvested: 21, earned: 256 };
   return world;
